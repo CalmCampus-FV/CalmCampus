@@ -19,8 +19,10 @@ struct CalmCampusApp: App {
         .modelContainer(for: [WeeklyAnswer.self, WeeklyTag.self])
         .onChange(of: scenePhase) { _, phase in
             // Read again when the app comes to the front. Never asks for permission.
+            // Forced, so the 60 second throttle cannot keep numbers on screen after the
+            // person revoked Health access in iOS Settings while the app was in the background.
             guard phase == .active, settings.healthConnected else { return }
-            Task { await health.refresh(connected: true) }
+            Task { await health.refresh(connected: true, force: true) }
         }
     }
 
