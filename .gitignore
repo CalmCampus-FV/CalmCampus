@@ -14,3 +14,7 @@ DerivedData/
 # Editors
 *.swp
 .history
+
+# Coverage from CI (xcodebuild test, scripts/xccov-to-sonar.py)
+TestResults.xcresult/
+sonar-coverage.xml

@@ -4,6 +4,11 @@
 
 [![CI](https://github.com/CalmCampus-FV/CalmCampus/actions/workflows/ci.yml/badge.svg)](https://github.com/CalmCampus-FV/CalmCampus/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=CalmCampus-FV_CalmCampus&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=CalmCampus-FV_CalmCampus)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=CalmCampus-FV_CalmCampus&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=CalmCampus-FV_CalmCampus)
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=CalmCampus-FV_CalmCampus&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=CalmCampus-FV_CalmCampus)
+[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=CalmCampus-FV_CalmCampus&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=CalmCampus-FV_CalmCampus)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=CalmCampus-FV_CalmCampus&metric=coverage)](https://sonarcloud.io/summary/new_code?id=CalmCampus-FV_CalmCampus)
 
 [calmcampus.app](https://calmcampus.app/)
 
