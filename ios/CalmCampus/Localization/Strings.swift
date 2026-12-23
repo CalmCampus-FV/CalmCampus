@@ -28,7 +28,7 @@ enum S: String, CaseIterable {
     case reminderHeading, reminderBody, reminderToggle, reminderDenied, notificationTitle, notificationBody
     case feedbackHeading, feedbackBody, feedbackButton, feedbackSubject, feedbackTemplate
     case privacyHeading, privacyBody
-    case deleteHeading, deleteBody, deleteButton, deleteConfirm, deleteYes, deleteCancel, deleteDone
+    case deleteHeading, deleteBody, deleteButton, deleteConfirm, deleteYes, deleteCancel, deleteDone, deleteFailed
     case version
     case healthHeading, healthIntro, healthCardIntro, healthScreenTime, healthConnect, healthHide, healthAccessNote, healthWeekTitle
     case healthSleepLine, healthStepsLine, healthHoursMinutes, healthUsualLine
@@ -264,6 +264,9 @@ enum S: String, CaseIterable {
         .deleteDone: t("Done. Everything stored on this phone has been deleted.",
                        "Klaar. Alles wat op deze telefoon stond, is gewist.",
                        "C'est fait. Tout ce qui était stocké sur ce téléphone a été supprimé."),
+        .deleteFailed: t("Your data could not be deleted. Nothing has been removed. Please try again.",
+                         "Je gegevens konden niet gewist worden. Er is niets verwijderd. Probeer het opnieuw.",
+                         "Tes données n'ont pas pu être supprimées. Rien n'a été retiré. Réessaie."),
         .version: t("Version %@", "Versie %@", "Version %@"),
 
         // Apple Health (optional). Numbers only, next to the person's own usual. No judgement words.

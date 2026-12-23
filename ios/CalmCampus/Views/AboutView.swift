@@ -10,6 +10,7 @@ struct AboutView: View {
     @Environment(\.openURL) private var openURL
     @State private var confirmDelete = false
     @State private var deleted = false
+    @State private var deleteFailed = false
     @State private var reminderDenied = false
 
     var body: some View {
@@ -80,6 +81,7 @@ struct AboutView: View {
                         Label(settings.text(.deleteButton), systemImage: "trash")
                     }
                     if deleted { Text(settings.text(.deleteDone)).font(.footnote) }
+                    if deleteFailed { Text(settings.text(.deleteFailed)).font(.footnote) }
                 } header: { Text(settings.text(.deleteHeading)) }
                 .listRowBackground(Color.ccCard)
 
@@ -146,7 +148,17 @@ struct AboutView: View {
     }
 
     private func deleteEverything() {
-        try? modelContext.deleteAllWeeklyData()
+        deleted = false
+        deleteFailed = false
+        do {
+            try modelContext.deleteAllWeeklyData()
+        } catch {
+            // Discard the unsaved deletions so the context matches the store, keep the
+            // settings and reminder as they are, and never claim the data was erased.
+            modelContext.rollback()
+            deleteFailed = true
+            return
+        }
         ReminderScheduler.disable()
         settings.reset()
         deleted = true
