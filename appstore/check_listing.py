@@ -3,7 +3,7 @@
 
 Every "### Field (limit)" heading is followed by a fenced block holding the text for that
 field. Keywords count bytes (as App Store Connect does); every other field counts characters.
-Run: python3 appstore/check_listing.py [path]
+Run: python3 appstore/check_listing.py [path]  (path must be inside the appstore folder)
 """
 import re
 import sys
@@ -22,7 +22,11 @@ DASHES = {"\u2013": "en dash", "\u2014": "em dash"}
 
 
 def blocks(text):
-    pattern = re.compile(r"^### (.+?) \((\d+)(?: bytes)?\)\n```\n(.*?)\n```", re.M | re.S)
+    # The heading is one line and the body runs to the first "\n```" (a tempered token, not a
+    # lazy ".*?" under re.S), which keeps backtracking bounded (Sonar python:S8786).
+    pattern = re.compile(
+        r"^### ([^\n]+?) \((\d+)(?: bytes)?\)\n```\n((?:(?!\n```).)*)\n```", re.M | re.S
+    )
     for match in pattern.finditer(text):
         field, limit, body = match.group(1), int(match.group(2)), match.group(3)
         line = text.count("\n", 0, match.start()) + 1
@@ -30,7 +34,10 @@ def blocks(text):
 
 
 def main():
-    path = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).with_name("listing.md"))
+    folder = Path(__file__).resolve().parent
+    path = Path(sys.argv[1] if len(sys.argv) > 1 else folder / "listing.md").resolve()
+    if not path.is_relative_to(folder):
+        sys.exit(f"check_listing.py: {path} is outside {folder}; give a file in the appstore folder")
     text = path.read_text(encoding="utf-8")
     problems = []
     for char, name in DASHES.items():
