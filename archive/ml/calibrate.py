@@ -35,9 +35,9 @@ def decision_tokens(tokenizer):
     keys = {}
     for key in ("safety", "pattern", "unclear"):
         ids = tokenizer.encode('{"' + key, add_special_tokens=False)
-        assert ids[: len(opening)] == opening, (key, ids, opening)
+        if ids[: len(opening)] != opening: raise AssertionError((key, ids, opening))
         keys[key] = ids[len(opening)]
-    assert len(set(keys.values())) == 3, keys
+    if len(set(keys.values())) != 3: raise AssertionError(keys)
     return opening, keys
 
 
