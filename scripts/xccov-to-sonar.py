@@ -9,6 +9,7 @@ import os
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 SOURCE_PREFIX = "ios/CalmCampus/"
 
@@ -53,11 +54,25 @@ def line_hits(output):
             yield int(number), int(tokens[0])
 
 
+def inside_repo(argument, root):
+    """Resolves a command-line path and refuses one outside the repository.
+
+    The result is absolute, so it can never be read as an xccov option.
+    """
+    path = Path(argument).resolve()
+    if not path.is_relative_to(root):
+        sys.exit(f"xccov-to-sonar.py: {path} is outside {root}")
+    return str(path)
+
+
 def main():
     if len(sys.argv) != 3:
         sys.exit("usage: python3 scripts/xccov-to-sonar.py <bundle.xcresult> <output.xml>")
-    xcresult, output = sys.argv[1], sys.argv[2]
     root = os.path.realpath(os.getcwd())
+    xcresult = inside_repo(sys.argv[1], root)
+    output = inside_repo(sys.argv[2], root)
+    if not (xcresult.endswith(".xcresult") and os.path.isdir(xcresult)):
+        sys.exit(f"xccov-to-sonar.py: {xcresult} is not an .xcresult bundle")
 
     coverage = ET.Element("coverage", version="1")
     files = covered = total = 0
