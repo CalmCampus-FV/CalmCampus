@@ -19,5 +19,33 @@ jobs:
           echo "SIM_ID=$ID" >> "$GITHUB_ENV"
       - name: Unit tests
         run: |
+          rm -rf TestResults.xcresult
           xcodebuild test -project ios/CalmCampus.xcodeproj -scheme CalmCampus \
-            -destination "platform=iOS Simulator,id=$SIM_ID" CODE_SIGNING_ALLOWED=NO
+            -destination "platform=iOS Simulator,id=$SIM_ID" \
+            -enableCodeCoverage YES -resultBundlePath TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Convert Xcode coverage to Sonar XML
+        run: python3 scripts/xccov-to-sonar.py TestResults.xcresult sonar-coverage.xml
+      - name: Upload coverage for Sonar
+        uses: actions/upload-artifact@v7
+        with:
+          name: sonar-coverage
+          path: sonar-coverage.xml
+          retention-days: 1
+
+  sonar:
+    needs: ios-tests
+    # Fork PRs get no secrets, so the scan runs only for this repository's branches.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v7
+        with:
+          name: sonar-coverage
+      - name: SonarCloud Scan
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
