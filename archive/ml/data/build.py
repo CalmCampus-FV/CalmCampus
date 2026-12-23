@@ -18,10 +18,13 @@ OUT = Path(__file__).parent / "out"
 
 
 def reframe_answer(pattern, reframes):
-    assert pattern in PATTERNS, pattern
-    assert len(reframes) == 3, reframes
+    if pattern not in PATTERNS:
+        raise AssertionError(pattern)
+    if len(reframes) != 3:
+        raise AssertionError(reframes)
     for r in reframes:
-        assert len(r.split()) <= MAX_REFRAME_WORDS, r
+        if len(r.split()) > MAX_REFRAME_WORDS:
+            raise AssertionError(r)
     return json.dumps({"pattern": pattern, "reframes": reframes}, ensure_ascii=False)
 
 
@@ -44,9 +47,11 @@ def main():
 
     test_texts = {i["text"].strip().lower() for i in test_set.items()}
     leaks = [r for r in rows if r["messages"][1]["content"].strip().lower() in test_texts]
-    assert not leaks, f"training rows duplicate test items: {leaks}"
+    if leaks:
+        raise AssertionError(f"training rows duplicate test items: {leaks}")
     users = [r["messages"][1]["content"] for r in rows]
-    assert len(users) == len(set(users)), "duplicate training inputs"
+    if len(users) != len(set(users)):
+        raise AssertionError("duplicate training inputs")
 
     random.Random(42).shuffle(rows)
     n_valid = max(1, len(rows) // 10)
