@@ -102,6 +102,21 @@ final class HealthModelTests: XCTestCase {
         XCTAssertEqual(fake.summaryCalls, 3)
     }
 
+    /// Access revoked in iOS Settings while the app was in the background: the forced read on
+    /// returning to the app must replace the old numbers, even inside the 60 second throttle.
+    func testForcedReadAfterRevokedAccessDropsTheOldNumbers() async {
+        let fake = FakeHealthSignals(daysToReturn: HealthFixtures.days(week: 7, 8000, usual: 7, 8000))
+        let health = model(fake)
+        await health.refresh(connected: true)
+        XCTAssertEqual(relationOfSteps(health.state), .about)
+        fake.daysToReturn = []
+        clock = clock.addingTimeInterval(10)
+        await health.refresh(connected: true)
+        XCTAssertEqual(relationOfSteps(health.state), .about, "an unforced read inside the throttle keeps the numbers")
+        await health.refresh(connected: true, force: true)
+        XCTAssertEqual(health.state, .noData)
+    }
+
     func testHidingClearsTheNumbers() async {
         let fake = FakeHealthSignals(daysToReturn: HealthFixtures.days(week: 7, 8000, usual: 7, 8000))
         let health = model(fake)
