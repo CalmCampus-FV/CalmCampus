@@ -16,6 +16,16 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 
     var locale: Locale { Locale(identifier: rawValue) }
 
+    /// The privacy policy page in this language. The app makes no request itself: About
+    /// hands the URL to Safari only when it is tapped.
+    var privacyPolicyURL: URL {
+        switch self {
+        case .en: URL(string: "https://docs.calmcampus.app/privacy/")!
+        case .fr: URL(string: "https://docs.calmcampus.app/fr/privacy/")!
+        case .nl: URL(string: "https://docs.calmcampus.app/nl/privacy/")!
+        }
+    }
+
     /// First supported language in the device's preference list, otherwise English.
     static func fromDevice(preferred: [String] = Locale.preferredLanguages) -> AppLanguage {
         for tag in preferred {

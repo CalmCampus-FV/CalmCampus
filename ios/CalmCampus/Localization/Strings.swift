@@ -27,7 +27,7 @@ enum S: String, CaseIterable {
     case aboutTitle, aboutIntro, aboutCredit, languageHeading, languageDevice
     case reminderHeading, reminderBody, reminderToggle, reminderDenied, notificationTitle, notificationBody
     case feedbackHeading, feedbackBody, feedbackButton, feedbackSubject, feedbackTemplate
-    case privacyHeading, privacyBody
+    case privacyHeading, privacyBody, privacyPolicyLink, privacyPolicyHint
     case deleteHeading, deleteBody, deleteButton, deleteConfirm, deleteYes, deleteCancel, deleteDone, deleteFailed
     case version
     case healthHeading, healthIntro, healthCardIntro, healthScreenTime, healthConnect, healthHide, healthAccessNote, healthWeekTitle
@@ -253,6 +253,8 @@ enum S: String, CaseIterable {
         .privacyBody: t("Your answers, and what you mark about your week, are saved on this phone only. If you connect Apple Health, CalmCampus reads your sleep, activity, time in daylight, mindful minutes, heart rate and State of Mind from it, only on this phone, and never writes to it. There are no accounts, no analytics and no tracking, and the app makes no network calls. It only opens a support link or an email draft when you tap one. Screen time is planned.",
                         "Je antwoorden, en wat je over je week aanduidt, worden alleen op deze telefoon bewaard. Als je de Gezondheid-app koppelt, leest CalmCampus daar je slaap, activiteit, tijd in daglicht, mindfulminuten, hartslag en gemoedstoestand uit, alleen op deze telefoon, en schrijft er nooit iets in. Er zijn geen accounts, geen analyses en geen tracking, en de app maakt geen netwerkverbindingen. Ze opent alleen een ondersteuningslink of een e-mailconcept als jij daarop tikt. Schermtijd is gepland.",
                         "Tes réponses, et ce que tu indiques sur ta semaine, sont enregistrées uniquement sur ce téléphone. Si tu connectes l'app Santé, CalmCampus y lit ton sommeil, ton activité, ton temps à la lumière du jour, tes minutes de pleine conscience, ton rythme cardiaque et ton état d'esprit, uniquement sur ce téléphone, et n'y écrit jamais rien. Il n'y a ni compte, ni statistiques, ni suivi, et l'application n'établit aucune connexion réseau. Elle n'ouvre un lien de soutien ou un brouillon d'e-mail que si tu touches l'un d'eux. Le temps d'écran est prévu."),
+        .privacyPolicyLink: t("Privacy policy", "Privacybeleid", "Politique de confidentialité"),
+        .privacyPolicyHint: t("Opens in Safari", "Opent in Safari", "S'ouvre dans Safari"),
         .deleteHeading: t("Delete my data", "Wis mijn gegevens", "Supprimer mes données"),
         .deleteBody: t("Removes every answer, every mark of what shaped a week and every setting stored on this phone. It cannot be undone. Access to Apple Health is managed by iOS, in the Health app or in Settings.",
                        "Verwijdert elk antwoord, alles wat je over je weken aanduidde en elke instelling die op deze telefoon staat. Dit kan niet ongedaan gemaakt worden. Toegang tot de Gezondheid-app wordt door iOS beheerd, in de Gezondheid-app of in Instellingen.",

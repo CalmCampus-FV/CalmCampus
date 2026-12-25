@@ -16,6 +16,12 @@ final class SettingsAndLanguageTests: XCTestCase {
         XCTAssertEqual(AppLanguage.fromDevice(preferred: ["en-GB"]), .en)
     }
 
+    func testPrivacyPolicyOpensThePageInTheAppLanguage() {
+        XCTAssertEqual(AppLanguage.en.privacyPolicyURL.absoluteString, "https://docs.calmcampus.app/privacy/")
+        XCTAssertEqual(AppLanguage.nl.privacyPolicyURL.absoluteString, "https://docs.calmcampus.app/nl/privacy/")
+        XCTAssertEqual(AppLanguage.fr.privacyPolicyURL.absoluteString, "https://docs.calmcampus.app/fr/privacy/")
+    }
+
     func testUnsupportedDeviceLanguageFallsBackToEnglish() {
         XCTAssertEqual(AppLanguage.fromDevice(preferred: ["de-DE", "ja"]), .en)
         XCTAssertEqual(AppLanguage.fromDevice(preferred: []), .en)

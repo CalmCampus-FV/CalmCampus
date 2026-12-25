@@ -64,6 +64,12 @@ struct AboutView: View {
                     } icon: {
                         Image(systemName: "lock").foregroundStyle(Color.ccSage)
                     }
+                    Link(destination: settings.language.privacyPolicyURL) {
+                        Label(settings.text(.privacyPolicyLink), systemImage: "safari")
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityHint(settings.text(.privacyPolicyHint))
                 } header: { Text(settings.text(.privacyHeading)) }
                 .listRowBackground(Color.ccCard)
 
