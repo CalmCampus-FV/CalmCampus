@@ -16,30 +16,34 @@ struct WelcomeView: View {
 
     var body: some View {
         NavigationStack {
-            ScreenWithActions(spacing: 24) {
+            // Tighter than other screens so it fits a 6.3 inch iPhone at the default text size; on
+            // smaller phones or with larger text it scrolls, and the scroll bar shows that.
+            ScreenWithActions(spacing: 12, showsScrollIndicator: true) {
                 Image("Wordmark")
                     .resizable().scaledToFit()
-                    .frame(maxWidth: 260)
-                    .padding(.top, 24)
+                    .frame(maxWidth: 220)
                     .accessibilityLabel("CalmCampus")
                 Text(settings.text(.welcomeLead))
-                    .font(.ccTitle3)
+                    .font(.system(.headline, design: .serif))
                     .fixedSize(horizontal: false, vertical: true)
                 Card {
-                    ForEach(points, id: \.0) { point, symbol in
-                        HStack(alignment: .top, spacing: 14) {
-                            Image(systemName: symbol)
-                                .font(.body.weight(.semibold))
-                                .foregroundStyle(Color.ccSage)
-                                .frame(width: 34, height: 34)
-                                .background(Circle().fill(Color.ccSageWash))
-                                .accessibilityHidden(true)
-                            Text(settings.text(point))
-                                .fixedSize(horizontal: false, vertical: true)
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(points, id: \.0) { point, symbol in
+                            HStack(alignment: .top, spacing: 12) {
+                                Image(systemName: symbol)
+                                    .font(.callout.weight(.semibold))
+                                    .foregroundStyle(Color.ccSage)
+                                    .frame(width: 30, height: 30)
+                                    .background(Circle().fill(Color.ccSageWash))
+                                    .accessibilityHidden(true)
+                                Text(settings.text(point))
+                                    .font(.callout)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                         }
                     }
                 }
-                VStack(spacing: 4) {
+                VStack(spacing: 0) {
                     HStack {
                         Label(settings.text(.languageHeading), systemImage: "globe")
                             .foregroundStyle(Color.ccMuted)

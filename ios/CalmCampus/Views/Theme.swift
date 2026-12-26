@@ -66,7 +66,9 @@ enum Theme {
         nav.largeTitleTextAttributes = [.foregroundColor: ink, .font: serif(.largeTitle, .bold)]
         nav.titleTextAttributes = [.foregroundColor: ink, .font: serif(.headline, .semibold)]
         UINavigationBar.appearance().standardAppearance = nav
-        UINavigationBar.appearance().scrollEdgeAppearance = nav
+        // No scrollEdgeAppearance: with this opaque appearance there, iOS 27 leaves the space for
+        // a large title but does not draw it (My weeks, Support, About). At the top edge the bar is
+        // clear over the same paper colour and keeps the serif title from standardAppearance.
         UINavigationBar.appearance().compactAppearance = nav
 
         let tab = UITabBarAppearance()
@@ -98,6 +100,9 @@ struct Card<Content: View>: View {
 /// A scrolling screen on paper, content in a readable column.
 struct Screen<Content: View>: View {
     var spacing: CGFloat = 20
+    /// Shows the scroll bar, flashed once on appear, so a screen taller than a small phone
+    /// shows that it scrolls.
+    var showsScrollIndicator = false
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -108,7 +113,8 @@ struct Screen<Content: View>: View {
                 .padding(.horizontal, Theme.padding)
                 .padding(.vertical, 12)
         }
-        .scrollIndicators(.hidden)
+        .scrollIndicators(showsScrollIndicator ? .automatic : .hidden)
+        .scrollIndicatorsFlash(onAppear: showsScrollIndicator)
         #if DEBUG
         .defaultScrollAnchor(DebugScreens.scrollAnchor)
         #endif
@@ -120,12 +126,13 @@ struct Screen<Content: View>: View {
 /// A screen with its main actions pinned under the scrolling content.
 struct ScreenWithActions<Content: View, Actions: View>: View {
     var spacing: CGFloat = 20
+    var showsScrollIndicator = false
     @ViewBuilder var content: Content
     @ViewBuilder var actions: Actions
 
     var body: some View {
         VStack(spacing: 0) {
-            Screen(spacing: spacing) { content }
+            Screen(spacing: spacing, showsScrollIndicator: showsScrollIndicator) { content }
             VStack(spacing: 4) { actions }
                 .frame(maxWidth: 560)
                 .padding(.horizontal, Theme.padding)
