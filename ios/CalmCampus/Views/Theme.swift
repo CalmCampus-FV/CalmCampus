@@ -66,7 +66,9 @@ enum Theme {
         nav.largeTitleTextAttributes = [.foregroundColor: ink, .font: serif(.largeTitle, .bold)]
         nav.titleTextAttributes = [.foregroundColor: ink, .font: serif(.headline, .semibold)]
         UINavigationBar.appearance().standardAppearance = nav
-        UINavigationBar.appearance().scrollEdgeAppearance = nav
+        // No scrollEdgeAppearance: with this opaque appearance there, iOS 27 leaves the space for
+        // a large title but does not draw it (My weeks, Support, About). At the top edge the bar is
+        // clear over the same paper colour and keeps the serif title from standardAppearance.
         UINavigationBar.appearance().compactAppearance = nav
 
         let tab = UITabBarAppearance()
