@@ -36,9 +36,11 @@ xcodebuild test -project ios/CalmCampus.xcodeproj -scheme CalmCampus \
   -destination 'platform=iOS Simulator,name=CC Test iPhone'
 ```
 
-`.xcodeproj` files are generated from `project.yml` (XcodeGen) and gitignored. Edit `project.yml`, not the project.
+`ios/CalmCampus.xcodeproj` is generated from `project.yml` (XcodeGen) and committed, because Xcode Cloud builds from it. Edit `project.yml`, not the project. After changing `project.yml`, or adding, moving or removing a file, run `xcodegen generate` and commit the project too; CI fails when they differ.
 
-The project uses Swift 6 and treats warnings as errors. CI (`.github/workflows/ci.yml`) runs `swiftlint lint --strict` (`.swiftlint.yml`), the iOS unit tests and a Release build on `macos-15` with `CODE_SIGNING_ALLOWED=NO`, and `appstore/check_listing.py`. Never drop a failed save with `try?`.
+Releases: Xcode Cloud builds, tests and uploads to TestFlight when a tag `v<MARKETING_VERSION>` is pushed (steps in README.md). `ios/ci_scripts/ci_post_clone.sh` stops a tag that does not match the version.
+
+The project uses Swift 6 and treats warnings as errors. CI (`.github/workflows/ci.yml`) runs `swiftlint lint --strict` (`.swiftlint.yml`), the iOS unit tests and a Release build on `macos-15-intel` with `CODE_SIGNING_ALLOWED=NO`, and `appstore/check_listing.py`. Never drop a failed save with `try?`.
 
 ## Principles
 

@@ -30,6 +30,13 @@ jobs:
         run: swiftlint lint --strict
       - name: Generate project
         run: cd ios && xcodegen generate
+      - name: Check the committed project matches project.yml
+        run: |
+          git add --intent-to-add ios
+          if ! git diff --exit-code -- ios; then
+            echo "::error::Run 'brew upgrade xcodegen; cd ios && xcodegen generate' and commit the result."
+            exit 1
+          fi
       - name: Pick an iPhone simulator
         run: |
           ID=$(xcrun simctl list devices available | grep -E '^\s+iPhone' | head -1 | grep -oE '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}')

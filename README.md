@@ -28,7 +28,7 @@ CalmCampus started in March 2026 as a Flutter demo for the KU Leuven KICK Challe
 
 ## Getting started
 
-You need macOS with full Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). The `.xcodeproj` files are generated from `ios/project.yml` and are not committed.
+You need macOS with full Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). The project is generated from `ios/project.yml` and committed, because Xcode Cloud needs it. Run `xcodegen generate` after changing `project.yml` or adding, moving or removing a file, and commit the result.
 
 ```bash
 cd ios && xcodegen generate && open -a Xcode CalmCampus.xcodeproj
@@ -39,10 +39,17 @@ xcodebuild test -project ios/CalmCampus.xcodeproj -scheme CalmCampus \
 
 ## Releasing to TestFlight
 
-1. Increase `CURRENT_PROJECT_VERSION` by 1 in `ios/project.yml` (and `MARKETING_VERSION` for a new version).
-2. Run `cd ios && xcodegen generate`.
-3. In Xcode, archive the CalmCampus scheme for Any iOS Device (Product, Archive).
-4. Upload the archive from the Xcode Organizer (Distribute App, TestFlight).
+Xcode Cloud builds and uploads each release, so no Mac has to be on.
+
+1. In a pull request, set `MARKETING_VERSION` in `ios/project.yml` to the new version, run `cd ios && xcodegen generate`, and commit both. Re-check the helplines in `Support/Countries.swift`.
+2. Merge once the checks are green.
+3. On GitHub, create a release with a new tag on `main`: `v` and the version, such as `v1.0.2`. Xcode Cloud then runs the tests, archives the app and sends it to TestFlight. It sets the build number itself.
+4. Update an iPhone from TestFlight, over the App Store version, and check My weeks.
+5. In App Store Connect, create the version, pick the build, fill in What's New and submit.
+
+If a build fails and needs a code change, merge the fix, then delete the tag and create it again on the new commit.
+
+By hand, when Xcode Cloud is down: increase `CURRENT_PROJECT_VERSION`, run `xcodegen generate`, archive for Any iOS Device in Xcode, and upload from the Organizer.
 
 Capabilities and signing settings come from `ios/project.yml`, never from the Xcode UI, because the project is regenerated. The HealthKit entitlement and both Health usage strings (read and write) are declared there too.
 
