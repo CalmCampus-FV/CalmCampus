@@ -37,6 +37,7 @@ struct RootView: View {
                     .tag(Tab.about)
             }
             .tint(Color.ccSage)
+            .onAppear(perform: migrateWeeks)
             #if DEBUG
             .onAppear {
                 if let debugTab = DebugScreens.tab { tab = debugTab }
@@ -52,6 +53,15 @@ struct RootView: View {
             WelcomeView().tint(Color.ccSage)
         }
     }
+
+    private func migrateWeeks() {
+        do {
+            try modelContext.migrateWeekKeys()
+        } catch {
+            // Nothing is lost: `week` still works for these rows, and the migration runs again at the
+            // next launch and before the next check-in is saved.
+        }
+    }
 }
 
 #if DEBUG
@@ -65,14 +75,14 @@ private struct DebugScreenView: View {
         case "tags":
             CheckinFlowView(onFinish: { _, _ in }, onCancel: {}, startOnTags: true)
         case "result", "resultcare":
-            let week = WeeklyScoring.weekStart(for: .now)
+            let week = WeekKey(.now)
             let care = screen == "resultcare"
             NavigationStack {
                 ResultView(summary: WeeklyScoring.summaries(from: [
-                    StoredAnswer(weekStart: week, questionID: "sleep", response: .yes),
-                    StoredAnswer(weekStart: week, questionID: "energy", response: .yes),
-                    StoredAnswer(weekStart: week, questionID: "planning", response: care ? .yes : .no),
-                    StoredAnswer(weekStart: week, questionID: "connection", response: .no),
+                    StoredAnswer(week: week, questionID: "sleep", response: .yes),
+                    StoredAnswer(week: week, questionID: "energy", response: .yes),
+                    StoredAnswer(week: week, questionID: "planning", response: care ? .yes : .no),
+                    StoredAnswer(week: week, questionID: "connection", response: .no),
                 ])[0], openSupport: {})
             }
         case "health":

@@ -33,7 +33,7 @@ final class WordingTests: XCTestCase {
             for service in SupportData.nationalServices(in: country.code) {
                 add(service.id + ".name", service.name); add(service.id + ".purpose", service.purpose)
             }
-            for line in country.lines { add(line.id + ".hours", line.hours) }
+            for line in country.lines { add(line.id + ".hours", line.hours); add(line.id + ".languageNote", line.languageNote) }
         }
         return result
     }
@@ -61,6 +61,18 @@ final class WordingTests: XCTestCase {
             XCTAssertFalse(S.disclaimer.text(language).contains("\u{2014}"))
             XCTAssertFalse(S.disclaimer.text(language).contains("\u{2013}"))
         }
+    }
+
+    /// An iPhone backup can hold the answers, so no text may promise that nothing leaves the phone.
+    func testPrivacyTextIsHonestAboutBackups() {
+        for (label, text) in strings {
+            for claim in ["nothing leaves this phone", "niets verlaat", "rien ne quitte"] {
+                XCTAssertFalse(text.lowercased().contains(claim), "\(label): \(text)")
+            }
+        }
+        XCTAssertTrue(S.privacyBody.text(.en).contains("If you back up your iPhone"))
+        XCTAssertTrue(S.privacyBody.text(.nl).contains("reservekopie"))
+        XCTAssertTrue(S.privacyBody.text(.fr).contains("sauvegarde"))
     }
 
     func testNoTimeInSeconds() {

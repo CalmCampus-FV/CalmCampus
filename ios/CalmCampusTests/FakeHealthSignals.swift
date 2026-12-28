@@ -1,8 +1,9 @@
 import Foundation
 @testable import CalmCampus
 
-/// A configurable stand in for Apple Health. Never touches HealthKit.
-final class FakeHealthSignals: HealthSignalProvider {
+/// A configurable stand in for Apple Health. Never touches HealthKit. Unchecked: every test awaits
+/// each call before it looks at the fake again, so nothing runs at the same time.
+final class FakeHealthSignals: HealthSignalProvider, @unchecked Sendable {
     var isAvailable: Bool
     var needsRequest: Bool
     var daysToReturn: [HealthDay]

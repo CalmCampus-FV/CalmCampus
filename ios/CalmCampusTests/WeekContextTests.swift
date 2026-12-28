@@ -41,7 +41,7 @@ final class WeekContextTests: XCTestCase {
         let friday = date(2026, 11, 27)
         try context.saveWeeklyCheckin(["sleep": .yes], tags: [.exams, .ill], on: monday, calendar: calendar)
         var rows = try context.fetch(FetchDescriptor<WeeklyTag>())
-        let week = WeeklyScoring.weekStart(for: monday, calendar: calendar)
+        let week = WeekKey(monday, calendar: calendar)
         XCTAssertEqual(WeeklyTag.tags(rows, week: week), [.exams, .ill])
 
         try context.saveWeeklyCheckin(["sleep": .no], tags: [], on: friday, calendar: calendar)
@@ -66,20 +66,20 @@ final class WeekContextTests: XCTestCase {
     }
 
     func testMarksOverlappingTheHealthWindow() {
-        let week1 = WeeklyScoring.weekStart(for: date(2026, 11, 30), calendar: calendar) // Monday 30 November
-        let week2 = WeeklyScoring.weekStart(for: date(2026, 12, 7), calendar: calendar)  // Monday 7 December
-        let old = WeeklyScoring.weekStart(for: date(2026, 11, 16), calendar: calendar)
+        let week1 = WeekKey(date(2026, 11, 30), calendar: calendar) // Monday 30 November
+        let week2 = WeekKey(date(2026, 12, 7), calendar: calendar)  // Monday 7 December
+        let old = WeekKey(date(2026, 11, 16), calendar: calendar)
         let rows = [
-            WeeklyTag(weekStart: week1, tag: .exams),
-            WeeklyTag(weekStart: week2, tag: .ill),
-            WeeklyTag(weekStart: week2, tag: .nothing),
-            WeeklyTag(weekStart: old, tag: .travelled),
+            WeeklyTag(week: week1, tag: .exams),
+            WeeklyTag(week: week2, tag: .ill),
+            WeeklyTag(week: week2, tag: .nothing),
+            WeeklyTag(week: old, tag: .travelled),
         ]
         // The 7 days from Thursday 3 December touch both weeks, but not the old one.
         let start = calendar.startOfDay(for: date(2026, 12, 3))
         XCTAssertEqual(WeeklyTag.tags(rows, overlapping: start, calendar: calendar), [.exams, .ill])
         // Only "nothing special": nothing to show next to the numbers.
-        let quiet = [WeeklyTag(weekStart: week2, tag: .nothing)]
+        let quiet = [WeeklyTag(week: week2, tag: .nothing)]
         XCTAssertEqual(WeeklyTag.tags(quiet, overlapping: start, calendar: calendar), [])
         // The window that ends on Monday 7 December is the week the check-in of that Monday asks about.
         let before = calendar.startOfDay(for: date(2026, 11, 30))

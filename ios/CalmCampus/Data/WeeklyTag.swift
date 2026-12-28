@@ -56,21 +56,29 @@ enum WeekTag: String, CaseIterable, Identifiable, Hashable {
 /// One stored mark: a row per tag per week. All rows live on this phone only.
 @Model
 final class WeeklyTag {
+    /// As in `WeeklyAnswer`: only for rows from builds up to 13. Use `week`.
     var weekStart: Date
+    var isoYear: Int = 0
+    var isoWeek: Int = 0
     var tagID: String
 
-    init(weekStart: Date, tag: WeekTag) {
-        self.weekStart = weekStart
+    init(week: WeekKey, tag: WeekTag, calendar: Calendar = WeeklyScoring.isoCalendar) {
+        self.weekStart = week.start(calendar: calendar)
+        self.isoYear = week.year
+        self.isoWeek = week.week
         self.tagID = tag.rawValue
     }
 
+    var week: WeekKey {
+        isoYear == 0 ? WeekKey(legacyWeekStart: weekStart) : WeekKey(year: isoYear, week: isoWeek)
+    }
     var tag: WeekTag? { WeekTag(rawValue: tagID) }
 }
 
 extension WeeklyTag {
     /// The marks of one week, in display order.
-    static func tags(_ rows: [WeeklyTag], week: Date) -> [WeekTag] {
-        WeekTag.sorted(rows.filter { $0.weekStart == week }.compactMap(\.tag))
+    static func tags(_ rows: [WeeklyTag], week: WeekKey) -> [WeekTag] {
+        WeekTag.sorted(rows.filter { $0.week == week }.compactMap(\.tag))
     }
 
     /// The marks that can explain the 7 days starting at `windowStart`, leaving out "nothing
@@ -81,8 +89,9 @@ extension WeeklyTag {
                      calendar: Calendar = WeeklyScoring.isoCalendar) -> [WeekTag] {
         guard let windowEnd = calendar.date(byAdding: .day, value: days, to: windowStart) else { return [] }
         let tags = rows.filter { row in
-            guard let weekEnd = calendar.date(byAdding: .day, value: 7, to: row.weekStart) else { return false }
-            return row.weekStart <= windowEnd && weekEnd > windowStart
+            let weekStart = row.week.start(calendar: calendar)
+            guard let weekEnd = calendar.date(byAdding: .day, value: 7, to: weekStart) else { return false }
+            return weekStart <= windowEnd && weekEnd > windowStart
         }.compactMap(\.tag)
         return WeekTag.sorted(tags).filter { $0 != .nothing }
     }

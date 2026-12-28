@@ -66,7 +66,7 @@ If you connect Apple Health, CalmCampus shows your sleep, sleep regularity, step
 PRIVATE BY DESIGN
 • No account
 • No analytics, no ads, no tracking
-• Your answers are saved on your iPhone only, and the app makes no network calls of its own
+• Your answers are saved on your iPhone and never sent to us, and the app makes no network calls of its own
 • Delete everything at any time in About
 
 PLEASE NOTE
@@ -117,7 +117,7 @@ Als je de Gezondheid-app koppelt, toont CalmCampus je slaap, slaapregelmaat, sta
 PRIVÉ VAN BIJ HET BEGIN
 • Geen account
 • Geen analyses, geen advertenties, geen tracking
-• Je antwoorden worden alleen op je iPhone bewaard, en de app maakt zelf geen netwerkverbindingen
+• Je antwoorden worden op je iPhone bewaard en nooit naar ons gestuurd, en de app maakt zelf geen netwerkverbindingen
 • Wis alles op elk moment onder Over
 
 GOED OM TE WETEN
@@ -138,7 +138,7 @@ Bilan hebdo pour étudiant·es
 
 ### Promotional text (170)
 ```
-Quatre questions par oui ou non sur votre semaine, en moins d'une minute. Puis une piste vers le soutien de votre université ou une ligne d'aide. Tout reste sur l'iPhone.
+Quatre questions par oui ou non sur votre semaine, en moins d'une minute. Puis une piste vers le soutien de votre université ou une ligne d'aide. Rien ne nous est envoyé.
 ```
 
 ### Keywords (100 bytes)
@@ -168,7 +168,7 @@ Si vous connectez l'app Santé, CalmCampus affiche votre sommeil, la régularit�
 PRIVÉ DÈS LA CONCEPTION
 • Pas de compte
 • Ni statistiques, ni publicité, ni suivi
-• Vos réponses sont enregistrées uniquement sur votre iPhone, et l'application n'établit aucune connexion réseau de sa propre initiative
+• Vos réponses sont enregistrées sur votre iPhone et ne nous sont jamais envoyées, et l'application n'établit aucune connexion réseau de sa propre initiative
 • Supprimez tout à tout moment dans À propos
 
 À SAVOIR
@@ -177,7 +177,7 @@ Nous sommes des étudiant·es, pas des professionnel·les de santé. CalmCampus 
 
 ## App Privacy (the privacy "nutrition label")
 
-Answer **Data Not Collected**. Apple defines collecting as sending data off the device in a way that you or a third party can access. CalmCampus has no server and makes no network calls of its own, and answers, week marks and Apple Health values never leave the iPhone. The privacy manifest (`ios/CalmCampus/PrivacyInfo.xcprivacy`) already declares no tracking and no collected data. Crash reports and usage numbers that Apple shares when a person allows it are Apple's own, and the policy describes them; they do not change this answer.
+Answer **Data Not Collected**. Apple defines collecting as sending data off the device in a way that you or a third party can access. CalmCampus has no server and makes no network calls of its own, and answers, week marks and Apple Health values are never sent to us. An iPhone backup can hold the answers and marks; it belongs to the person, and we never get a copy. The privacy manifest (`ios/CalmCampus/PrivacyInfo.xcprivacy`) already declares no tracking and no collected data. Crash reports and usage numbers that Apple shares when a person allows it are Apple's own, and the policy describes them; they do not change this answer.
 
 ## Age rating
 
@@ -221,7 +221,7 @@ WELLNESS, NOT MEDICAL (GUIDELINE 1.4.1)
 CalmCampus makes no medical claims. The questions are not a clinical screener and there is no score: the result is one of four short texts that point to support. Every screen shows that we are students, not medical professionals, and suggests a doctor or student support. Helplines are national services whose numbers we checked against their own websites before this release. Links and phone numbers open in Safari, Phone or Mail only when tapped.
 
 PRIVACY
-Answers, week marks and settings are stored only on the iPhone and removed by Delete my data in About. The App Privacy answer is Data Not Collected. Privacy policy: https://docs.calmcampus.app/privacy/
+Answers, week marks and settings are stored on the iPhone, never sent to us, and removed by Delete my data in About. The person's own iPhone backup can include them. The App Privacy answer is Data Not Collected. Privacy policy: https://docs.calmcampus.app/privacy/
 ```
 
 ## Screenshots

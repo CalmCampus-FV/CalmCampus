@@ -84,10 +84,23 @@ final class CountryTests: XCTestCase {
                 XCTAssertGreaterThanOrEqual(line.tel.count, 3, line.id)
                 XCTAssertTrue(line.tel.allSatisfy { $0.isNumber || $0 == "+" }, line.id)
                 XCTAssertNotNil(URL(string: "tel:" + line.tel), line.id)
-                XCTAssertTrue(line.always || line.hours != nil, "\(line.id) says neither 24/7 nor its hours")
-                XCTAssertFalse(line.always && line.hours != nil, "\(line.id) has hours but says 24/7")
             }
         }
+    }
+
+    /// Checked on 28 December 2026. Changing one of these lists means checking that line again.
+    func testOpeningHoursAndPriceAreTheCheckedOnes() throws {
+        let lines = Countries.all.flatMap(\.lines)
+        XCTAssertEqual(Set(lines.filter { !$0.always }.map(\.id)), ["fr-3040", "it-telefono-amico", "lu-sos-detresse"])
+        XCTAssertEqual(Set(lines.filter { !$0.free }.map(\.id)), ["ch-143", "it-telefono-amico", "lu-sos-detresse"])
+        let italy = try XCTUnwrap(lines.first { $0.id == "it-telefono-amico" })
+        XCTAssertEqual(italy.hours?.en, "Every day from 9:00 to midnight")
+    }
+
+    func testLuxembourgSaysWhenEnglishIsSpoken() throws {
+        let line = try XCTUnwrap(Countries.country(code: "LU")?.lines.first)
+        XCTAssertEqual(line.languages, ["lb", "de", "fr"])
+        XCTAssertTrue(try XCTUnwrap(line.languageNote).en.contains("Wednesdays, Saturdays and Sundays"))
     }
 
     func testKnownNumbers() {

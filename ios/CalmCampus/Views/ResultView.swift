@@ -12,7 +12,7 @@ struct ResultView: View {
     /// rebuild this screen without end when it was pushed from the home screen (build 8 hang).
     @Query private var tagRows: [WeeklyTag]
 
-    private var tags: [WeekTag] { WeeklyTag.tags(tagRows, week: summary.weekStart) }
+    private var tags: [WeekTag] { WeeklyTag.tags(tagRows, week: summary.week) }
 
     /// The chosen institution's service that fits this result best.
     private var institutionService: SupportService? {

@@ -113,6 +113,8 @@ struct AboutView: View {
             .task {
                 // The reminder can be turned off in iOS Settings: say so instead of showing it on.
                 if settings.reminderEnabled, !(await ReminderScheduler.isAuthorized()) {
+                    // Cancel it too: it would fire again, with the switch off, once iOS allows notifications.
+                    ReminderScheduler.disable()
                     settings.reminderEnabled = false
                     reminderDenied = true
                 }

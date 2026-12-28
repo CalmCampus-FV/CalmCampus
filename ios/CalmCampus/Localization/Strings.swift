@@ -14,6 +14,7 @@ enum S: String, CaseIterable {
     case noticedSleep, noticedPlanning, noticedEnergy, noticedConnection
     case resultKicker, resultNoticedHeading, resultNoneNoticed, resultAllSkipped, resultNextHeading
     case steadyNext, seeSupport, saved, backHome
+    case saveFailedTitle, saveFailedBody, saveFailedClose
     case steadyPill, steadyTitle, steadyBody
     case noticePill, noticeTitle, noticeBody
     case supportPill, supportTitle, supportBody
@@ -71,9 +72,9 @@ enum S: String, CaseIterable {
         .welcomePoint1: t("It takes less than a minute. Every question can be skipped.",
                           "Het duurt minder dan een minuut. Elke vraag mag je overslaan.",
                           "Cela prend moins d'une minute. Tu peux passer chaque question."),
-        .welcomePoint2: t("No account, no tracking. Nothing leaves this phone.",
-                          "Geen account, geen tracking. Niets verlaat deze telefoon.",
-                          "Pas de compte, pas de suivi. Rien ne quitte ce téléphone."),
+        .welcomePoint2: t("No account, no tracking. CalmCampus never receives your answers.",
+                          "Geen account, geen tracking. CalmCampus krijgt je antwoorden nooit te zien.",
+                          "Pas de compte, pas de suivi. CalmCampus ne reçoit jamais tes réponses."),
         .welcomePoint3: t("You can delete everything at any time in About.",
                           "Je kunt alles op elk moment wissen onder Over.",
                           "Tu peux tout supprimer à tout moment dans À propos."),
@@ -141,7 +142,12 @@ enum S: String, CaseIterable {
                        "Als er iets verandert, is er ondersteuning wanneer je die wilt.",
                        "Si quelque chose change, du soutien est là, quand tu le souhaites."),
         .seeSupport: t("See support options", "Bekijk waar je terechtkunt", "Voir les soutiens possibles"),
-        .saved: t("Saved on this phone only.", "Alleen op deze telefoon bewaard.", "Enregistré uniquement sur ce téléphone."),
+        .saved: t("Saved on this phone.", "Bewaard op deze telefoon.", "Enregistré sur ce téléphone."),
+        .saveFailedTitle: t("Your check-in was not saved", "Je check-in is niet bewaard", "Ton bilan n'a pas été enregistré"),
+        .saveFailedBody: t("Something went wrong on this phone. Your answers are still here, so you can try again.",
+                           "Er ging iets mis op deze telefoon. Je antwoorden staan er nog, dus je kunt het opnieuw proberen.",
+                           "Un problème est survenu sur ce téléphone. Tes réponses sont toujours là, tu peux donc réessayer."),
+        .saveFailedClose: t("OK", "OK", "OK"),
         .backHome: t("Back to check-in", "Terug naar de check-in", "Retour au bilan"),
 
         .steadyPill: t("Steady", "Stabiel", "Stable"),
@@ -194,9 +200,9 @@ enum S: String, CaseIterable {
                                 "Ben jij of iemand anders in gevaar, of is er nu meteen hulp nodig? Bel het lokale noodnummer.",
                                 "Si toi ou quelqu'un d'autre est en danger ou a besoin d'aide tout de suite, appelle le numéro d'urgence local."),
         .countryHeading: t("Your country", "Je land", "Ton pays"),
-        .countryHelp: t("Sets the emergency number and the helplines on this screen. It starts from your iPhone's region and is kept on this phone only.",
-                        "Bepaalt het noodnummer en de hulplijnen op dit scherm. Standaard is dat de regio van je iPhone, en de keuze blijft alleen op deze telefoon.",
-                        "Définit le numéro d'urgence et les lignes d'aide de cet écran. Par défaut, c'est la région de ton iPhone, et le choix reste uniquement sur ce téléphone."),
+        .countryHelp: t("Sets the emergency number and the helplines on this screen. It starts from your iPhone's region and is kept on this phone.",
+                        "Bepaalt het noodnummer en de hulplijnen op dit scherm. Standaard is dat de regio van je iPhone, en de keuze blijft op deze telefoon.",
+                        "Définit le numéro d'urgence et les lignes d'aide de cet écran. Par défaut, c'est la région de ton iPhone, et le choix reste sur ce téléphone."),
         .countryOther: t("Another country", "Een ander land", "Un autre pays"),
         .countryOtherBody: t("CalmCampus does not list numbers for this country yet. Find A Helpline is a free directory of helplines in many countries, where you can look up yours.",
                              "CalmCampus heeft nog geen nummers voor dit land. Find A Helpline is een gratis overzicht van hulplijnen in veel landen, waar je die van jouw land kunt opzoeken.",
@@ -250,9 +256,9 @@ enum S: String, CaseIterable {
                              "Wat goed werkte:\n\n\nWat onduidelijk was:\n\n\nIets anders:\n",
                              "Ce qui a bien fonctionné :\n\n\nCe qui n'était pas clair :\n\n\nAutre chose :\n"),
         .privacyHeading: t("Your data", "Je gegevens", "Tes données"),
-        .privacyBody: t("Your answers, and what you mark about your week, are saved on this phone only. If you connect Apple Health, CalmCampus reads your sleep, activity, time in daylight, mindful minutes, heart rate and State of Mind from it, only on this phone, and never writes to it. There are no accounts, no analytics and no tracking, and the app makes no network calls. It only opens a link or an email draft when you tap one. Screen time is planned.",
-                        "Je antwoorden, en wat je over je week aanduidt, worden alleen op deze telefoon bewaard. Als je de Gezondheid-app koppelt, leest CalmCampus daar je slaap, activiteit, tijd in daglicht, mindfulminuten, hartslag en gemoedstoestand uit, alleen op deze telefoon, en schrijft er nooit iets in. Er zijn geen accounts, geen analyses en geen tracking, en de app maakt geen netwerkverbindingen. Ze opent alleen een link of een e-mailconcept als jij daarop tikt. Schermtijd is gepland.",
-                        "Tes réponses, et ce que tu indiques sur ta semaine, sont enregistrées uniquement sur ce téléphone. Si tu connectes l'app Santé, CalmCampus y lit ton sommeil, ton activité, ton temps à la lumière du jour, tes minutes de pleine conscience, ton rythme cardiaque et ton état d'esprit, uniquement sur ce téléphone, et n'y écrit jamais rien. Il n'y a ni compte, ni statistiques, ni suivi, et l'application n'établit aucune connexion réseau. Elle n'ouvre un lien ou un brouillon d'e-mail que si tu touches l'un d'eux. Le temps d'écran est prévu."),
+        .privacyBody: t("Your answers, and what you mark about your week, are saved on this phone. CalmCampus never receives them. If you back up your iPhone, that backup can include them. If you connect Apple Health, CalmCampus reads your sleep, activity, time in daylight, mindful minutes, heart rate and State of Mind from it, only on this phone, and never writes to it. There are no accounts, no analytics and no tracking, and the app makes no network calls. It only opens a link or an email draft when you tap one. Screen time is planned.",
+                        "Je antwoorden, en wat je over je week aanduidt, worden op deze telefoon bewaard. CalmCampus krijgt ze nooit te zien. Als je een reservekopie van je iPhone maakt, kunnen ze daarin zitten. Als je de Gezondheid-app koppelt, leest CalmCampus daar je slaap, activiteit, tijd in daglicht, mindfulminuten, hartslag en gemoedstoestand uit, alleen op deze telefoon, en schrijft er nooit iets in. Er zijn geen accounts, geen analyses en geen tracking, en de app maakt geen netwerkverbindingen. Ze opent alleen een link of een e-mailconcept als jij daarop tikt. Schermtijd is gepland.",
+                        "Tes réponses, et ce que tu indiques sur ta semaine, sont enregistrées sur ce téléphone. CalmCampus ne les reçoit jamais. Si tu sauvegardes ton iPhone, cette sauvegarde peut les contenir. Si tu connectes l'app Santé, CalmCampus y lit ton sommeil, ton activité, ton temps à la lumière du jour, tes minutes de pleine conscience, ton rythme cardiaque et ton état d'esprit, uniquement sur ce téléphone, et n'y écrit jamais rien. Il n'y a ni compte, ni statistiques, ni suivi, et l'application n'établit aucune connexion réseau. Elle n'ouvre un lien ou un brouillon d'e-mail que si tu touches l'un d'eux. Le temps d'écran est prévu."),
         .privacyPolicyLink: t("Privacy policy", "Privacybeleid", "Politique de confidentialité"),
         .privacyPolicyHint: t("Opens in Safari", "Opent in Safari", "S'ouvre dans Safari"),
         .deleteHeading: t("Delete my data", "Wis mijn gegevens", "Supprimer mes données"),
