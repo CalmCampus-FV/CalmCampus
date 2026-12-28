@@ -35,6 +35,18 @@ final class WeeklyAnswer {
     var stored: StoredAnswer { StoredAnswer(week: week, questionID: questionID, response: response) }
 }
 
+/// What one week holds, as plain values that stay the same whatever happens to the stored rows.
+private struct WeekContents: Equatable {
+    struct Answer: Equatable {
+        let question: WeeklyQuestion
+        let response: WeeklyResponse
+        let answeredAt: Date
+    }
+
+    let answers: [Answer]
+    let tags: [WeekTag]
+}
+
 extension ModelContext {
     /// Saves a check-in for the week containing `date`, with the optional marks of what shaped
     /// it. A redo replaces that week, marks included, so there is never more than one entry per
@@ -45,26 +57,64 @@ extension ModelContext {
                            calendar: Calendar = WeeklyScoring.isoCalendar) throws -> WeekKey {
         try migrateWeekKeys()
         let key = WeekKey(date, calendar: calendar)
-        let year = key.year
-        let week = key.week
-        try saveOrRollBack {
-            for old in try fetch(FetchDescriptor<WeeklyAnswer>(
-                predicate: #Predicate { $0.isoYear == year && $0.isoWeek == week })) {
-                delete(old)
-            }
-            for old in try fetch(FetchDescriptor<WeeklyTag>(
-                predicate: #Predicate { $0.isoYear == year && $0.isoWeek == week })) {
-                delete(old)
-            }
-            for tag in WeekTag.sorted(tags) {
-                insert(WeeklyTag(week: key, tag: tag, calendar: calendar))
-            }
-            for question in WeeklyQuestions.all {
-                insert(WeeklyAnswer(week: key, question: question, response: answers[question.id] ?? .skipped,
-                                    answeredAt: date, calendar: calendar))
-            }
+        let before = try contents(of: key)
+        let after = WeekContents(answers: WeeklyQuestions.all.map {
+            WeekContents.Answer(question: $0, response: answers[$0.id] ?? .skipped, answeredAt: date)
+        }, tags: WeekTag.sorted(tags))
+        do {
+            try saveOrRollBack { try replaceContents(of: key, with: after, calendar: calendar) }
+        } catch {
+            restore(before, to: key, calendar: calendar)
+            throw error
         }
         return key
+    }
+
+    private func answerRows(of key: WeekKey) throws -> [WeeklyAnswer] {
+        let year = key.year
+        let week = key.week
+        return try fetch(FetchDescriptor<WeeklyAnswer>(
+            predicate: #Predicate { $0.isoYear == year && $0.isoWeek == week }))
+    }
+
+    private func tagRows(of key: WeekKey) throws -> [WeeklyTag] {
+        let year = key.year
+        let week = key.week
+        return try fetch(FetchDescriptor<WeeklyTag>(
+            predicate: #Predicate { $0.isoYear == year && $0.isoWeek == week }))
+    }
+
+    private func contents(of key: WeekKey) throws -> WeekContents {
+        let answers = try answerRows(of: key).map {
+            WeekContents.Answer(question: WeeklyQuestion(id: $0.questionID, version: $0.questionVersion),
+                                response: $0.response, answeredAt: $0.answeredAt)
+        }
+        return WeekContents(answers: answers.sorted { ($0.question.id, $0.answeredAt) < ($1.question.id, $1.answeredAt) },
+                            tags: try tagRows(of: key).compactMap(\.tag).sorted { $0.rawValue < $1.rawValue })
+    }
+
+    private func replaceContents(of key: WeekKey, with contents: WeekContents, calendar: Calendar) throws {
+        for old in try answerRows(of: key) { delete(old) }
+        for old in try tagRows(of: key) { delete(old) }
+        for tag in contents.tags {
+            insert(WeeklyTag(week: key, tag: tag, calendar: calendar))
+        }
+        for answer in contents.answers {
+            insert(WeeklyAnswer(week: key, question: answer.question, response: answer.response,
+                                answeredAt: answer.answeredAt, calendar: calendar))
+        }
+    }
+
+    /// Puts a week back after a failed save. On iOS 18 `rollback()` can leave the new rows in the
+    /// context after a save that threw, so the app would show answers that were never stored. Does
+    /// nothing where the rollback worked.
+    private func restore(_ before: WeekContents, to key: WeekKey, calendar: Calendar) {
+        do {
+            guard try contents(of: key) != before else { return }
+            try replaceContents(of: key, with: before, calendar: calendar)
+        } catch {
+            // Reading failed as well. The caller already gets the error of the save itself.
+        }
     }
 
     /// Gives rows from builds up to 13 their week number. Someone who checked in again after changing

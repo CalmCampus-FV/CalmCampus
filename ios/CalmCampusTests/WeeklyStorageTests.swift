@@ -163,11 +163,13 @@ final class WeeklyStorageTests: XCTestCase {
         do {
             let context = ModelContext(try ModelContainer(for: WeeklyAnswer.self, WeeklyTag.self,
                                                           configurations: ModelConfiguration(url: url)))
-            try context.saveWeeklyCheckin(["sleep": .yes], on: monday, calendar: calendar)
+            try context.saveWeeklyCheckin(["sleep": .yes], tags: [.exams], on: monday, calendar: calendar)
         }
         let context = ModelContext(try ModelContainer(for: WeeklyAnswer.self, WeeklyTag.self,
                                                       configurations: ModelConfiguration(url: url, allowsSave: false)))
-        XCTAssertThrowsError(try context.saveWeeklyCheckin(["sleep": .no], on: monday, calendar: calendar))
+        XCTAssertThrowsError(try context.saveWeeklyCheckin(["sleep": .no], tags: [.ill], on: monday, calendar: calendar))
+        XCTAssertEqual(try all(context).count, WeeklyQuestions.all.count)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<WeeklyTag>()).map(\.tag), [.exams])
         XCTAssertEqual(WeeklyScoring.summaries(from: try all(context).map(\.stored)).first?.answers["sleep"], .yes)
     }
 }
