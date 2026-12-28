@@ -150,6 +150,26 @@ final class WeekPictureTests: XCTestCase {
         XCTAssertEqual(make(days).sleep?.thisWeek, 7)
     }
 
+    /// A watch writes one night as many short periods. The ones before midnight belong to the morning
+    /// after: with the watch worn every other night, 8 hours used to read as 4.4.
+    func testSleepBeforeMidnightCountsForTheMorningAfter() {
+        let periods = [14, 16, 18].flatMap { day in
+            [
+                SleepRegularity.Period(start: at(2026, 12, day - 1, 22, 30), end: at(2026, 12, day - 1, 23, 50), source: "watch"),
+                SleepRegularity.Period(start: at(2026, 12, day - 1, 23, 50), end: at(2026, 12, day, 1, 30), source: "watch"),
+                SleepRegularity.Period(start: at(2026, 12, day, 1, 30), end: at(2026, 12, day, 6, 30), source: "watch"),
+            ]
+        }
+        let totals = SleepSegment.nightlyTotals(SleepSegment.nights(periods, calendar: brussels))
+        XCTAssertEqual(Set(totals.keys), Set([14, 16, 18].map { night(2026, 12, $0) }), "no extra night the day before")
+        for hours in totals.values { XCTAssertEqual(hours, 8, accuracy: 0.001) }
+    }
+
+    func testAnAfternoonNapIsNotANight() {
+        let nap = SleepRegularity.Period(start: at(2026, 12, 14, 15), end: at(2026, 12, 14, 16), source: "watch")
+        XCTAssertTrue(SleepSegment.nights([nap], calendar: brussels).isEmpty)
+    }
+
     func testFormatting() {
         XCTAssertEqual(HealthFormat.sleep(hours: 6 + 40.0 / 60, language: .en), "6 h 40 min")
         XCTAssertEqual(HealthFormat.sleep(hours: 7.02, language: .nl), "7 u 00 min")

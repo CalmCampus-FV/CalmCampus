@@ -15,6 +15,18 @@ struct SleepSegment: Equatable {
         }
         return perSource.mapValues { $0.values.max() ?? 0 }
     }
+
+    /// Asleep periods, each filed under the night it belongs to. A watch writes a night as many
+    /// short periods, so the ones before midnight must go with the morning after, not with the day
+    /// they end on. Uses the same rule as `SleepRegularity`, so afternoon naps are left out.
+    static func nights(_ periods: [SleepRegularity.Period], calendar: Calendar) -> [SleepSegment] {
+        periods.compactMap { period in
+            SleepRegularity.night(of: period, calendar: calendar).map {
+                SleepSegment(day: $0, source: period.source,
+                             hours: period.end.timeIntervalSince(period.start) / 3600)
+            }
+        }
+    }
 }
 
 /// How regular sleep was: how far the middle of the night moved from one night to the next.
@@ -33,25 +45,24 @@ enum SleepRegularity {
     static let eveningHour = 18
     static let afternoonHour = 15
 
+    /// The night a period belongs to, named by the day it ends: the next day for sleep in the
+    /// evening, the same day until the afternoon, nil for an afternoon nap.
+    static func night(of period: Period, calendar: Calendar) -> Date? {
+        guard period.end > period.start else { return nil }
+        let middle = period.start.addingTimeInterval(period.end.timeIntervalSince(period.start) / 2)
+        let sameDay = calendar.startOfDay(for: middle)
+        let hour = calendar.component(.hour, from: middle)
+        if hour >= eveningHour { return calendar.date(byAdding: .day, value: 1, to: sameDay) }
+        return hour < afternoonHour ? sameDay : nil
+    }
+
     /// The middle of each night's sleep, in minutes after midnight on the day the night ended
     /// (negative before midnight), keyed by that day. A night uses the one source that recorded
     /// the most sleep, as for the totals, and each period counts by its length.
     static func midpoints(_ periods: [Period], calendar: Calendar) -> [Date: Double] {
         var perNight: [Date: [String: [Period]]] = [:]
-        for period in periods where period.end > period.start {
-            let middle = period.start.addingTimeInterval(period.end.timeIntervalSince(period.start) / 2)
-            // The night a period belongs to: the day it ends, or the next day if it is in the evening.
-            let sameDay = calendar.startOfDay(for: middle)
-            let hour = calendar.component(.hour, from: middle)
-            let night: Date
-            if hour >= eveningHour {
-                guard let next = calendar.date(byAdding: .day, value: 1, to: sameDay) else { continue }
-                night = next
-            } else if hour < afternoonHour {
-                night = sameDay
-            } else {
-                continue // an afternoon nap
-            }
+        for period in periods {
+            guard let night = Self.night(of: period, calendar: calendar) else { continue }
             perNight[night, default: [:]][period.source, default: []].append(period)
         }
 

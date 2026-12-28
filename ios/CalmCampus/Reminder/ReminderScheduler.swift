@@ -18,15 +18,16 @@ enum ReminderScheduler {
     }
 
     /// Asks for permission if needed and schedules the reminder. Returns false if not allowed.
-    static func enable(language: AppLanguage,
-                       center: UNUserNotificationCenter = .current()) async -> Bool {
-        let granted = (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
+    static func enable(language: AppLanguage) async -> Bool {
+        let granted = (try? await UNUserNotificationCenter.current()
+            .requestAuthorization(options: [.alert, .sound])) ?? false
         guard granted else { return false }
-        await schedule(language: language, center: center)
+        await schedule(language: language)
         return true
     }
 
-    static func schedule(language: AppLanguage, center: UNUserNotificationCenter = .current()) async {
+    static func schedule(language: AppLanguage) async {
+        let center = UNUserNotificationCenter.current()
         let content = UNMutableNotificationContent()
         content.title = S.notificationTitle.text(language)
         content.body = S.notificationBody.text(language)
@@ -35,13 +36,14 @@ enum ReminderScheduler {
         try? await center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: trigger()))
     }
 
-    static func disable(center: UNUserNotificationCenter = .current()) {
+    static func disable() {
+        let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [identifier])
         center.removeDeliveredNotifications(withIdentifiers: [identifier])
     }
 
-    static func isAuthorized(center: UNUserNotificationCenter = .current()) async -> Bool {
-        let status = await center.notificationSettings().authorizationStatus
+    static func isAuthorized() async -> Bool {
+        let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
         return status == .authorized || status == .provisional
     }
 }

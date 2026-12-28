@@ -4,19 +4,17 @@ import SwiftUI
 /// four questions comes one optional step to mark what shaped the week. It is not a question and
 /// never part of the result.
 struct CheckinFlowView: View {
-    let onFinish: ([String: WeeklyResponse], Set<WeekTag>) -> Void
+    /// Saves the check-in. When it throws, the answers stay here and the person can try again.
+    let onFinish: ([String: WeeklyResponse], Set<WeekTag>) throws -> Void
     let onCancel: () -> Void
     /// Debug screens only: open on the optional last step.
     var startOnTags = false
 
     @Environment(AppSettings.self) private var settings
     @State private var index = 0
-    @State private var answers: [String: WeeklyResponse] = [:]
+    @State private var draft = CheckinDraft()
     /// The optional last step, after the four questions.
     @State private var onTagsStep = false
-    @State private var tags: Set<WeekTag> = []
-    /// Set once the week is saved, so a quick second tap cannot save it twice.
-    @State private var finished = false
 
     private let questions = WeeklyQuestions.all
 
@@ -31,6 +29,11 @@ struct CheckinFlowView: View {
         .disclaimerFooter()
         .onAppear {
             if startOnTags { index = questions.count - 1; onTagsStep = true }
+        }
+        .alert(settings.text(.saveFailedTitle), isPresented: $draft.saveFailed) {
+            Button(settings.text(.saveFailedClose), role: .cancel) {}
+        } message: {
+            Text(settings.text(.saveFailedBody))
         }
     }
 
@@ -76,8 +79,8 @@ struct CheckinFlowView: View {
                         .fixedSize(horizontal: false, vertical: true)
                     VStack(spacing: 10) {
                         ForEach(WeekTag.allCases) { tag in
-                            TagToggle(tag: tag, selected: tags.contains(tag)) {
-                                tags = WeekTag.toggling(tag, in: tags)
+                            TagToggle(tag: tag, selected: draft.tags.contains(tag)) {
+                                draft.tags = WeekTag.toggling(tag, in: draft.tags)
                             }
                         }
                     }
@@ -92,9 +95,9 @@ struct CheckinFlowView: View {
             .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
                                     removal: .move(edge: .leading).combined(with: .opacity)))
             VStack(spacing: 12) {
-                Button(settings.text(.tagsDone)) { finish(with: tags) }
+                Button(settings.text(.tagsDone)) { finish(with: draft.tags) }
                     .buttonStyle(.ccPrimary)
-                    .disabled(tags.isEmpty)
+                    .disabled(draft.tags.isEmpty)
                 Button(settings.text(.tagsSkip)) { finish(with: []) }
                     .buttonStyle(.ccQuiet)
             }
@@ -136,7 +139,7 @@ struct CheckinFlowView: View {
     }
 
     private func answerButton(_ response: WeeklyResponse, _ question: WeeklyQuestion) -> some View {
-        let selected = answers[question.id] == response
+        let selected = draft.answers[question.id] == response
         return Button { record(response, for: question) } label: {
             Text(settings.text(response == .yes ? .yes : .no))
         }
@@ -145,8 +148,8 @@ struct CheckinFlowView: View {
 
     private func record(_ response: WeeklyResponse, for question: WeeklyQuestion) {
         // Ignore taps on a question that is already sliding away.
-        guard !finished, !onTagsStep, question.id == questions[index].id else { return }
-        answers[question.id] = response
+        guard !draft.finished, !onTagsStep, question.id == questions[index].id else { return }
+        draft.answers[question.id] = response
         if index + 1 < questions.count {
             withAnimation(.easeInOut(duration: 0.3)) { index += 1 }
         } else {
@@ -155,13 +158,11 @@ struct CheckinFlowView: View {
     }
 
     private func finish(with tags: Set<WeekTag>) {
-        guard !finished else { return }
-        finished = true
-        onFinish(answers, tags)
+        draft.finish(with: tags, save: onFinish)
     }
 
     private func goBack() {
-        guard !finished else { return }
+        guard !draft.finished else { return }
         if onTagsStep {
             withAnimation(.easeInOut(duration: 0.3)) { onTagsStep = false }
         } else if index > 0 {

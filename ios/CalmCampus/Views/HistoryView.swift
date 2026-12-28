@@ -5,7 +5,7 @@ struct HistoryView: View {
     let openSupport: () -> Void
 
     @Environment(AppSettings.self) private var settings
-    @Query(sort: \WeeklyAnswer.weekStart, order: .reverse) private var rows: [WeeklyAnswer]
+    @Query private var rows: [WeeklyAnswer]
     @Query private var tagRows: [WeeklyTag]
 
     var body: some View {
@@ -27,7 +27,7 @@ struct HistoryView: View {
                         NavigationLink {
                             ResultView(summary: week, openSupport: openSupport)
                         } label: {
-                            WeekRow(week: week, tags: WeeklyTag.tags(tagRows, week: week.weekStart))
+                            WeekRow(week: week, tags: WeeklyTag.tags(tagRows, week: week.week))
                         }
                         .buttonStyle(.plain)
                     }
@@ -48,7 +48,7 @@ private struct WeekRow: View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(settings.text(.historyWeekOf,
-                                   week.weekStart.formatted(.dateTime.day().month(.wide).locale(settings.language.locale))))
+                                   week.week.start().formatted(.dateTime.day().month(.wide).locale(settings.language.locale))))
                     .font(.ccTitle3)
                 if week.skippedEverything {
                     Text(settings.text(.historySkipped)).font(.subheadline).foregroundStyle(Color.ccMuted)

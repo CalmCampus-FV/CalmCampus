@@ -10,20 +10,35 @@ struct HelpLine: Identifiable, Equatable {
         case listening
     }
 
+    enum Opening: Equatable {
+        /// Open 24 hours a day, every day.
+        case always
+        case hours(LocalizedText)
+    }
+
     let id: String
     let name: String
     /// As people write it in that country.
     let number: String
     let kind: Kind
-    /// Open 24 hours a day, every day.
-    var always = true
-    /// Opening hours when the line is not always open.
-    var hours: LocalizedText? = nil
-    var free = true
+    /// Required, with no default: a line whose hours nobody checked must not read as open 24/7.
+    let opening: Opening
+    /// True only when the service or an official page says the call itself is free. Required, so a
+    /// forgotten value cannot turn into a promise. When it is false the card says nothing about price.
+    let free: Bool
     /// The number also takes text messages.
     var text = false
     /// Spoken languages, as ISO codes, shown when the country has more than one language.
     var languages: [String] = []
+    /// A language that is only offered at certain times, in a full sentence.
+    var languageNote: LocalizedText?
+
+    var always: Bool { opening == .always }
+    /// Opening hours when the line is not always open.
+    var hours: LocalizedText? {
+        if case .hours(let text) = opening { return text }
+        return nil
+    }
 
     /// Digits (and a leading +) for the tel: link.
     var tel: String { number.filter { $0.isNumber || $0 == "+" } }
@@ -47,7 +62,8 @@ struct Country: Identifiable, Equatable {
 /// Countries with checked numbers. Anyone elsewhere sees the "another country" page, which
 /// points to their local emergency number and to Find A Helpline.
 ///
-/// Checked on 16 December 2026 against each service's own site or a government page.
+/// Numbers checked on 16 December 2026, opening hours, price and languages on 28 December 2026,
+/// against each service's own site, a government page or, for some hours, a national directory.
 /// Re-check every number before each release.
 enum Countries {
     /// Stored as the country choice when the person picks a country that is not in the list.
@@ -57,65 +73,97 @@ enum Countries {
 
     static let all: [Country] = [
         Country(code: "AT", emergency: "112", lines: [
-            HelpLine(id: "at-telefonseelsorge", name: "TelefonSeelsorge", number: "142", kind: .listening),
+            HelpLine(id: "at-telefonseelsorge", name: "TelefonSeelsorge", number: "142", kind: .listening,
+                     opening: .always, free: true),
         ]),
         Country(code: "AU", emergency: "000", lines: [
-            HelpLine(id: "au-lifeline", name: "Lifeline", number: "13 11 14", kind: .crisis),
+            HelpLine(id: "au-lifeline", name: "Lifeline", number: "13 11 14", kind: .crisis,
+                     opening: .always, free: true), // free from mobiles, a local call from a landline
         ]),
         Country(code: "BE", emergency: "112", lines: [
-            HelpLine(id: "be-zelfmoordlijn", name: "Zelfmoordlijn 1813", number: "1813", kind: .crisis, languages: ["nl"]),
-            HelpLine(id: "be-cps", name: "Centre de Prévention du Suicide", number: "0800 32 123", kind: .crisis, languages: ["fr"]),
-            HelpLine(id: "be-tele-onthaal", name: "Tele-Onthaal", number: "106", kind: .listening, languages: ["nl"]),
-            HelpLine(id: "be-tele-accueil", name: "Télé-Accueil", number: "107", kind: .listening, languages: ["fr"]),
+            HelpLine(id: "be-zelfmoordlijn", name: "Zelfmoordlijn 1813", number: "1813", kind: .crisis,
+                     opening: .always, free: true, languages: ["nl"]),
+            HelpLine(id: "be-cps", name: "Centre de Prévention du Suicide", number: "0800 32 123", kind: .crisis,
+                     opening: .always, free: true, languages: ["fr"]),
+            HelpLine(id: "be-tele-onthaal", name: "Tele-Onthaal", number: "106", kind: .listening,
+                     opening: .always, free: true, languages: ["nl"]),
+            HelpLine(id: "be-tele-accueil", name: "Télé-Accueil", number: "107", kind: .listening,
+                     opening: .always, free: true, languages: ["fr"]),
         ]),
         Country(code: "CA", emergency: "911", lines: [
-            HelpLine(id: "ca-988", name: "9-8-8 Suicide Crisis Helpline", number: "988", kind: .crisis, text: true,
-                     languages: ["en", "fr"]),
+            HelpLine(id: "ca-988", name: "9-8-8 Suicide Crisis Helpline", number: "988", kind: .crisis,
+                     opening: .always, free: true, text: true, languages: ["en", "fr"]),
         ]),
         Country(code: "CH", emergency: "112", lines: [
-            HelpLine(id: "ch-143", name: "Die Dargebotene Hand / La Main Tendue", number: "143", kind: .listening),
+            // Not free: up to CHF 0.20 a call (bakom.admin.ch, ch.ch).
+            HelpLine(id: "ch-143", name: "Die Dargebotene Hand / La Main Tendue", number: "143", kind: .listening,
+                     opening: .always, free: false, languages: ["de", "fr", "it"]),
         ]),
         Country(code: "DE", emergency: "112", lines: [
-            HelpLine(id: "de-telefonseelsorge", name: "TelefonSeelsorge", number: "0800 111 0 111", kind: .listening),
+            HelpLine(id: "de-telefonseelsorge", name: "TelefonSeelsorge", number: "0800 111 0 111", kind: .listening,
+                     opening: .always, free: true),
         ]),
         Country(code: "ES", emergency: "112", lines: [
-            HelpLine(id: "es-024", name: "Línea 024", number: "024", kind: .crisis),
+            HelpLine(id: "es-024", name: "Línea 024", number: "024", kind: .crisis,
+                     opening: .always, free: true),
         ]),
         Country(code: "FR", emergency: "112", lines: [
-            HelpLine(id: "fr-3114", name: "3114", number: "3114", kind: .crisis),
+            HelpLine(id: "fr-3114", name: "3114", number: "3114", kind: .crisis,
+                     opening: .always, free: true),
             // The national line for students, from 1 July 2026 (etudiant.gouv.fr/fr/3040).
-            HelpLine(id: "fr-3040", name: "3040, ligne étudiante", number: "3040", kind: .listening, always: false,
-                     hours: LocalizedText(en: "Monday to Friday from 10:00 to 21:00, Saturday from 10:00 to 14:00",
-                                          nl: "Maandag tot vrijdag van 10 tot 21 uur, zaterdag van 10 tot 14 uur",
-                                          fr: "Du lundi au vendredi de 10 h à 21 h, le samedi de 10 h à 14 h")),
+            HelpLine(id: "fr-3040", name: "3040, ligne étudiante", number: "3040", kind: .listening,
+                     opening: .hours(LocalizedText(
+                        en: "Monday to Friday from 10:00 to 21:00, Saturday from 10:00 to 14:00",
+                        nl: "Maandag tot vrijdag van 10 tot 21 uur, zaterdag van 10 tot 14 uur",
+                        fr: "Du lundi au vendredi de 10 h à 21 h, le samedi de 10 h à 14 h")),
+                     free: true),
         ]),
         Country(code: "GB", emergency: "999", lines: [
-            HelpLine(id: "gb-samaritans", name: "Samaritans", number: "116 123", kind: .listening),
+            HelpLine(id: "gb-samaritans", name: "Samaritans", number: "116 123", kind: .listening,
+                     opening: .always, free: true),
         ]),
         Country(code: "IE", emergency: "112", lines: [
-            HelpLine(id: "ie-pieta", name: "Pieta", number: "1800 247 247", kind: .crisis),
-            HelpLine(id: "ie-samaritans", name: "Samaritans", number: "116 123", kind: .listening),
+            HelpLine(id: "ie-pieta", name: "Pieta", number: "1800 247 247", kind: .crisis,
+                     opening: .always, free: true),
+            HelpLine(id: "ie-samaritans", name: "Samaritans", number: "116 123", kind: .listening,
+                     opening: .always, free: true),
         ]),
         Country(code: "IT", emergency: "112", lines: [
-            HelpLine(id: "it-telefono-amico", name: "Telefono Amico", number: "02 2327 2327", kind: .listening, free: false),
+            // From 9:00 to midnight since 1 September 2024 (telefonoamico.it).
+            HelpLine(id: "it-telefono-amico", name: "Telefono Amico", number: "02 2327 2327", kind: .listening,
+                     opening: .hours(LocalizedText(en: "Every day from 9:00 to midnight",
+                                                   nl: "Elke dag van 9 uur tot middernacht",
+                                                   fr: "Tous les jours de 9 h à minuit")),
+                     free: false),
         ]),
         Country(code: "LU", emergency: "112", lines: [
-            HelpLine(id: "lu-sos-detresse", name: "SOS Détresse", number: "45 45 45", kind: .listening, always: false,
-                     hours: LocalizedText(en: "Every day from 11:00 to 23:00, on Fridays and Saturdays until 3:00",
-                                          nl: "Elke dag van 11 tot 23 uur, op vrijdag en zaterdag tot 3 uur",
-                                          fr: "Tous les jours de 11 h à 23 h, le vendredi et le samedi jusqu'à 3 h")),
+            // The help is free, but no source says the call itself is, so the card does not claim it.
+            HelpLine(id: "lu-sos-detresse", name: "SOS Détresse", number: "45 45 45", kind: .listening,
+                     opening: .hours(LocalizedText(
+                        en: "Every day from 11:00 to 23:00, on Fridays and Saturdays until 3:00",
+                        nl: "Elke dag van 11 tot 23 uur, op vrijdag en zaterdag tot 3 uur",
+                        fr: "Tous les jours de 11 h à 23 h, le vendredi et le samedi jusqu'à 3 h")),
+                     free: false, languages: ["lb", "de", "fr"],
+                     languageNote: LocalizedText(
+                        en: "In English only on Wednesdays, Saturdays and Sundays, from 11:00 to 23:00.",
+                        nl: "In het Engels alleen op woensdag, zaterdag en zondag, van 11 tot 23 uur.",
+                        fr: "En anglais seulement le mercredi, le samedi et le dimanche, de 11 h à 23 h.")),
         ]),
         Country(code: "NL", emergency: "112", lines: [
-            HelpLine(id: "nl-113", name: "113 Zelfmoordpreventie", number: "113", kind: .crisis),
+            HelpLine(id: "nl-113", name: "113 Zelfmoordpreventie", number: "113", kind: .crisis,
+                     opening: .always, free: true), // free since October 2025
         ]),
         Country(code: "NZ", emergency: "111", lines: [
-            HelpLine(id: "nz-1737", name: "1737, Need to talk?", number: "1737", kind: .listening, text: true),
+            HelpLine(id: "nz-1737", name: "1737, Need to talk?", number: "1737", kind: .listening,
+                     opening: .always, free: true, text: true),
         ]),
         Country(code: "PT", emergency: "112", lines: [
-            HelpLine(id: "pt-1411", name: "Linha 1411", number: "1411", kind: .crisis),
+            HelpLine(id: "pt-1411", name: "Linha 1411", number: "1411", kind: .crisis,
+                     opening: .always, free: true),
         ]),
         Country(code: "US", emergency: "911", lines: [
-            HelpLine(id: "us-988", name: "988 Suicide & Crisis Lifeline", number: "988", kind: .crisis, text: true),
+            HelpLine(id: "us-988", name: "988 Suicide & Crisis Lifeline", number: "988", kind: .crisis,
+                     opening: .always, free: true, text: true),
         ]),
     ]
 

@@ -189,6 +189,10 @@ struct HelpLineCard: View {
                 .fixedSize(horizontal: false, vertical: true)
             Text(facts).font(.subheadline).foregroundStyle(Color.ccMuted)
                 .fixedSize(horizontal: false, vertical: true)
+            if let note = line.languageNote {
+                Text(note.resolve(settings.language)).font(.subheadline).foregroundStyle(Color.ccMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if let url = URL(string: "tel:" + line.tel) {
                 Link(destination: url) { Label("\(settings.text(.call)) \(line.number)", systemImage: "phone") }
                     .buttonStyle(ActionButtonStyle())

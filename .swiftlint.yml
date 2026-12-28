@@ -1,0 +1,23 @@
+# A short list on purpose: rules that catch mistakes, not taste. CI runs `swiftlint lint --strict`.
+included:
+  - ios/CalmCampus
+  - ios/CalmCampusTests
+only_rules:
+  - custom_rules
+  - discarded_notification_center_observer
+  - duplicate_imports
+  - force_cast
+  - leading_whitespace
+  - legacy_random
+  - trailing_newline
+  - trailing_semicolon
+  - trailing_whitespace
+  - unused_optional_binding
+  - weak_delegate
+custom_rules:
+  silent_store_error:
+    name: "Silent store error"
+    regex: 'try\?\s+\w*[cC]ontext\.'
+    excluded: ".*DebugScreens\\.swift"
+    message: "Handle a failed read or save of the person's data: show it or roll back, never drop it with try?."
+    severity: error

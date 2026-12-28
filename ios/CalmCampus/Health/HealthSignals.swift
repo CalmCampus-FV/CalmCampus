@@ -33,7 +33,7 @@ struct HealthDay: Equatable {
 /// Source of the optional Apple Health data (see `HealthMetric`). Behind a protocol so the
 /// app and the tests can run without Apple Health. Read only: nothing is ever written to Health.
 /// None of these methods throws or crashes; a failure looks the same as "no data".
-protocol HealthSignalProvider {
+protocol HealthSignalProvider: Sendable {
     /// False on devices without Apple Health (for example some iPads).
     var isAvailable: Bool { get }
     /// True while iOS has not shown its permission sheet for our types yet.
@@ -121,17 +121,18 @@ final class HealthKitSignals: HealthSignalProvider {
             }
         }
 
-        // Sleep: a night that ends this morning belongs to today and is left out with it.
+        // Sleep: a night belongs to the day it ends. The first one starts the evening before `start`,
+        // and the one that ends this morning belongs to today and is left out with it.
+        let firstEvening = calendar.date(byAdding: .hour, value: SleepRegularity.eveningHour - 24, to: start) ?? start
+        let nights = HKQuery.predicateForSamples(withStart: firstEvening, end: end)
         let asleep = Set(HKCategoryValueSleepAnalysis.allAsleepValues.map(\.rawValue))
-        let asleepSegments = await categorySegments(sleep, range: range) { asleep.contains($0.value) }
-        let sleepSegments = asleepSegments
-            .map { SleepSegment(day: calendar.startOfDay(for: $0.endDate), source: $0.source, hours: $0.hours) }
-        for (day, hours) in SleepSegment.nightlyTotals(sleepSegments) where byDay[day] != nil {
+        let asleepSegments = await categorySegments(sleep, range: nights) { asleep.contains($0.value) }
+        let periods = asleepSegments.map { SleepRegularity.Period(start: $0.startDate, end: $0.endDate, source: $0.source) }
+        for (day, hours) in SleepSegment.nightlyTotals(SleepSegment.nights(periods, calendar: calendar)) where byDay[day] != nil {
             byDay[day]?.asleepHours = hours
         }
 
         // How regular sleep was: from the same asleep samples, nothing new is read.
-        let periods = asleepSegments.map { SleepRegularity.Period(start: $0.startDate, end: $0.endDate, source: $0.source) }
         let shifts = SleepRegularity.nightlyShifts(SleepRegularity.midpoints(periods, calendar: calendar), calendar: calendar)
         for (day, minutes) in shifts where byDay[day] != nil {
             byDay[day]?.values[.sleepRegularity] = minutes
