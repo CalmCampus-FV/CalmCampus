@@ -14,7 +14,7 @@ settings:
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "6.0"
     SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
-    MARKETING_VERSION: "1.0.1"
+    MARKETING_VERSION: "1.0.2"
     # Only for uploads made by hand from Xcode: Xcode Cloud replaces it with its own build number.
     CURRENT_PROJECT_VERSION: "14"
     TARGETED_DEVICE_FAMILY: "1"
