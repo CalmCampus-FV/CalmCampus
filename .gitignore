@@ -7,9 +7,12 @@ xcuserdata/
 DerivedData/
 .build/
 .swiftpm/
-# Xcode projects are generated from project.yml by XcodeGen
+# Xcode projects are generated from project.yml by XcodeGen. The app's project is committed anyway:
+# Xcode Cloud needs it in the repository. CI checks that it matches project.yml.
 *.xcodeproj/
 *.xcworkspace/
+!/ios/CalmCampus.xcodeproj/
+!/ios/CalmCampus.xcodeproj/project.xcworkspace/
 
 # Editors
 *.swp

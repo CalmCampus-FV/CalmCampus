@@ -23,7 +23,7 @@ xcodebuild test -project ios/CalmCampus.xcodeproj -scheme CalmCampus \
   -destination 'platform=iOS Simulator,name=iPhone 16'
 ```
 
-Edit `project.yml`, not the generated `.xcodeproj`. Logic such as the weekly scoring in `ios/CalmCampus/Weekly/` and the legacy planner in `ios/Legacy/Daily/Checkin/` should stay pure and covered by unit tests.
+Edit `project.yml`, not the generated `.xcodeproj`. When you change it, or add, move or remove a file, run `xcodegen generate` and commit the project too. Logic such as the weekly scoring in `ios/CalmCampus/Weekly/` and the legacy planner in `ios/Legacy/Daily/Checkin/` should stay pure and covered by unit tests.
 
 ## Pull requests
 
