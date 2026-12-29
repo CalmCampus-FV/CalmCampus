@@ -66,6 +66,8 @@ final class CountryTests: XCTestCase {
         let dutch = AppSettings(defaults: defaults, deviceLanguage: { .nl }, deviceRegion: { "BE" })
         XCTAssertTrue(dutch.firstHelpLine?.languages.contains("nl") ?? false)
         XCTAssertEqual(makeSettings(region: "FR").firstHelpLine?.id, "fr-3114")
+        XCTAssertEqual(makeSettings(region: "BE").firstHelpLine?.id, "be-chs", "English in Belgium")
+        XCTAssertEqual(makeSettings(region: "CH").firstHelpLine?.id, "ch-heart2heart", "English in Switzerland")
     }
 
     func testEveryCountryHasAnEmergencyNumberAndAtLeastOneLine() {
@@ -88,11 +90,13 @@ final class CountryTests: XCTestCase {
         }
     }
 
-    /// Checked on 28 December 2026. Changing one of these lists means checking that line again.
+    /// Checked on 28 and 29 December 2026. Changing one of these lists means checking that line again.
     func testOpeningHoursAndPriceAreTheCheckedOnes() throws {
         let lines = Countries.all.flatMap(\.lines)
-        XCTAssertEqual(Set(lines.filter { !$0.always }.map(\.id)), ["fr-3040", "it-telefono-amico", "lu-sos-detresse"])
-        XCTAssertEqual(Set(lines.filter { !$0.free }.map(\.id)), ["ch-143", "it-telefono-amico", "lu-sos-detresse"])
+        XCTAssertEqual(Set(lines.filter { !$0.always }.map(\.id)),
+                       ["ch-heart2heart", "fr-3040", "it-telefono-amico", "lu-sos-detresse"])
+        XCTAssertEqual(Set(lines.filter { !$0.free }.map(\.id)),
+                       ["be-chs", "ch-143", "it-telefono-amico", "lu-sos-detresse"])
         let italy = try XCTUnwrap(lines.first { $0.id == "it-telefono-amico" })
         XCTAssertEqual(italy.hours?.en, "Every day from 9:00 to midnight")
     }
@@ -103,9 +107,20 @@ final class CountryTests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(line.languageNote).en.contains("Wednesdays, Saturdays and Sundays"))
     }
 
+    /// The English line is closed most of the day, so its card must say who answers then.
+    func testSwitzerlandSaysWhoAnswersWhenTheEnglishLineIsClosed() throws {
+        let line = try XCTUnwrap(Countries.country(code: "CH")?.lines.first { $0.id == "ch-heart2heart" })
+        XCTAssertEqual(line.hours?.en, "Every day from 18:00 to 23:00")
+        let note = try XCTUnwrap(line.languageNote)
+        for language in AppLanguage.allCases {
+            XCTAssertTrue(note.resolve(language).contains("143"), language.rawValue)
+        }
+    }
+
     func testKnownNumbers() {
         func numbers(_ code: String) -> [String] { Countries.country(code: code)?.lines.map(\.number) ?? [] }
-        XCTAssertEqual(numbers("BE"), ["1813", "0800 32 123", "106", "107"])
+        XCTAssertEqual(numbers("BE"), ["1813", "0800 32 123", "106", "107", "02 616 26 26"])
+        XCTAssertEqual(numbers("CH"), ["143", "0800 143 000"])
         XCTAssertEqual(numbers("NL"), ["113"])
         XCTAssertEqual(numbers("FR"), ["3114", "3040"])
         XCTAssertEqual(numbers("US"), ["988"])
