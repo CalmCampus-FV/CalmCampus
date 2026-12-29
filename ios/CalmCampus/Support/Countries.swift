@@ -30,7 +30,7 @@ struct HelpLine: Identifiable, Equatable {
     var text = false
     /// Spoken languages, as ISO codes, shown when the country has more than one language.
     var languages: [String] = []
-    /// A language that is only offered at certain times, in a full sentence.
+    /// A full sentence about languages: one only offered at certain times, or who answers in another.
     var languageNote: LocalizedText?
 
     var always: Bool { opening == .always }
@@ -64,6 +64,7 @@ struct Country: Identifiable, Equatable {
 ///
 /// Numbers checked on 16 December 2026, opening hours, price and languages on 28 December 2026,
 /// against each service's own site, a government page or, for some hours, a national directory.
+/// The English lines in Belgium and Switzerland were checked on 29 December 2026.
 /// Re-check every number before each release.
 enum Countries {
     /// Stored as the country choice when the person picks a country that is not in the list.
@@ -89,6 +90,10 @@ enum Countries {
                      opening: .always, free: true, languages: ["nl"]),
             HelpLine(id: "be-tele-accueil", name: "Télé-Accueil", number: "107", kind: .listening,
                      opening: .always, free: true, languages: ["fr"]),
+            // The new number. The old one, 02 648 40 14, is still on many sites but stops around mid-2028.
+            // Not free: the provider may charge a connection fee (chsbelgium.org/helpline).
+            HelpLine(id: "be-chs", name: "Community Help Service (CHS)", number: "02 616 26 26", kind: .crisis,
+                     opening: .always, free: false, languages: ["en"]),
         ]),
         Country(code: "CA", emergency: "911", lines: [
             HelpLine(id: "ca-988", name: "9-8-8 Suicide Crisis Helpline", number: "988", kind: .crisis,
@@ -98,6 +103,16 @@ enum Countries {
             // Not free: up to CHF 0.20 a call (bakom.admin.ch, ch.ch).
             HelpLine(id: "ch-143", name: "Die Dargebotene Hand / La Main Tendue", number: "143", kind: .listening,
                      opening: .always, free: false, languages: ["de", "fr", "it"]),
+            // The English line of 143. Its terms call it a temporary project, so check that it still runs.
+            HelpLine(id: "ch-heart2heart", name: "Heart2Heart (143)", number: "0800 143 000", kind: .listening,
+                     opening: .hours(LocalizedText(en: "Every day from 18:00 to 23:00",
+                                                   nl: "Elke dag van 18 tot 23 uur",
+                                                   fr: "Tous les jours de 18 h à 23 h")),
+                     free: true, languages: ["en"],
+                     languageNote: LocalizedText(
+                        en: "At other times, 143 answers day and night in German, French and Italian.",
+                        nl: "Op andere momenten kun je dag en nacht 143 bellen, in het Duits, Frans en Italiaans.",
+                        fr: "En dehors de ces heures, le 143 répond jour et nuit en allemand, français et italien.")),
         ]),
         Country(code: "DE", emergency: "112", lines: [
             HelpLine(id: "de-telefonseelsorge", name: "TelefonSeelsorge", number: "0800 111 0 111", kind: .listening,
