@@ -41,11 +41,13 @@ xcodebuild test -project ios/CalmCampus.xcodeproj -scheme CalmCampus \
 
 Xcode Cloud builds and uploads each release, so no Mac has to be on.
 
-1. In a pull request, set `MARKETING_VERSION` in `ios/project.yml` to the new version, run `cd ios && xcodegen generate`, and commit both. Re-check the helplines in `Support/Countries.swift`.
-2. Merge once the checks are green.
+1. On GitHub, open Actions, Version bump, Run workflow, and type the new version, such as `1.0.2`. It opens a pull request.
+2. In that pull request, choose "Approve workflows to run" (GitHub does not start checks by itself for a pull request made by a workflow). Re-check the helplines in `Support/Countries.swift`, and merge once the checks are green.
 3. On GitHub, create a release with a new tag on `main`: `v` and the version, such as `v1.0.2`. Xcode Cloud then runs the tests, archives the app and sends it to TestFlight. It sets the build number itself.
 4. Update an iPhone from TestFlight, over the App Store version, and check My weeks.
 5. In App Store Connect, create the version, pick the build, fill in What's New and submit.
+
+On a Mac, `python3 scripts/set_version.py 1.0.2` makes the same version change.
 
 If a build fails and needs a code change, merge the fix, then delete the tag and create it again on the new commit.
 

@@ -1,0 +1,46 @@
+name: Version bump
+
+# Opens a pull request with a new app version. Start it on GitHub: Actions, Version bump, Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: New version, such as 1.0.2 (without a v)
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency: version-bump
+
+jobs:
+  bump:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set the version
+        run: python3 scripts/set_version.py "$VERSION"
+      - name: Open the pull request
+        run: |
+          branch="release/v$VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh auth setup-git
+          git switch -c "$branch"
+          git commit -am "Bump version to $VERSION"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "Release $VERSION" --body "Sets the app version to $VERSION.
+
+          - [ ] Checks started (Approve workflows to run, below)
+          - [ ] Helplines in \`Support/Countries.swift\` checked again
+
+          After merging, create a release on GitHub with the new tag \`v$VERSION\` on \`main\`. Xcode Cloud then sends it to TestFlight."
